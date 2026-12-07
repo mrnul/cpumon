@@ -55,18 +55,18 @@ class MainWindow(QMainWindow):
         self._parent_layout.addWidget(self._refresh)
         self._parent_layout.addWidget(self._log)
 
-        try:
-            self.adjustSize()
-            screen = QGuiApplication.screens()[self._settings.monitor]
-            geometry = screen.availableGeometry()
+        self.adjustSize()
 
-            middle_x = geometry.x() + (geometry.width() - self.width()) // 2
-            middle_y = geometry.y() + (geometry.height() - self.height()) // 2
+        screen_index: int = self._settings.monitor
+        if self._settings.monitor >= len(QGuiApplication.screens()):
+            screen_index = 0
+            self._log.append("Invalid screen index. Using first screen")
 
-            self.move(middle_x, middle_y)
-        except (TypeError, IndexError) as e:
-            self._log.append(f"Error while trying to detect monitors: {str(e)}")
-            pass
+        screen = QGuiApplication.screens()[screen_index]
+        geometry = screen.availableGeometry()
+        middle_x = geometry.x() + (geometry.width() - self.width()) // 2
+        middle_y = geometry.y() + (geometry.height() - self.height()) // 2
+        self.move(middle_x, middle_y)
 
         self._timer: QTimer = QTimer(self)
         self._timer.timeout.connect(self._periodic_refresh)
